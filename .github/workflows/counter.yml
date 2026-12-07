@@ -1,3 +1,4 @@
+
 name: Roblox Discord Player Counter
 
 on:
@@ -5,14 +6,28 @@ on:
     - cron: "*/5 * * * *"
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   update:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: node counter.js
+
+      - name: Update player counter
+        run: node counter.js
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+
+      - name: Save message ID
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add message-id.txt
+          git diff --cached --quiet || git commit -m "Save Discord message ID"
+          git push
